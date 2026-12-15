@@ -1,0 +1,11 @@
+# Dependencies & build artifacts
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+trycalcshub-hostinger.zip
+
+# Local env & OS files
+.env*.local
+.DS_Store
+Thumbs.db

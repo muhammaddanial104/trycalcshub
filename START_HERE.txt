@@ -1,0 +1,14 @@
+CalcHub — Quick Start (Windows)
+=================================
+1. Is zip ko extract karo, phir folder kholo.
+2. cd frontend
+3. npm install
+4. npm run dev
+5. Browser mein kholo: http://localhost:3000
+
+Production build dekhni ho to:
+  npm run build
+  npm start
+
+Deploy (Vercel): GitHub par push karo, Vercel mein import karo,
+Root Directory = frontend. Details DEPLOY.md mein hain.
