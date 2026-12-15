@@ -1,51 +1,32 @@
-# Deploying CalcHub to Vercel
+# Deploying TryCalcsHub to Hostinger (Auto-Deploy via GitHub Actions)
 
-## 1. Push to GitHub
+TryCalcsHub (`https://trycalcshub.com`) uses Next.js 15 static export (`output: "export"` + `trailingSlash: true`) in `frontend/`, which builds into `frontend/out/` (pure HTML/CSS/JS + `.htaccess` + `sitemap.xml` + `robots.txt`).
 
-```bash
-cd calc-hub
-git init
-git add .
-git commit -m "CalcHub: 25 calculators, Next.js 15"
-git branch -M main
-git remote add origin https://github.com/<your-username>/calchub.git
-git push -u origin main
-```
+## 1. Add GitHub Secrets (One-Time Setup)
 
-`frontend/.gitignore` (created by `npm install` / Next.js) excludes
-`node_modules` and `.next` — do not commit those.
+In your GitHub repository (`muhammaddanial104/trycalcshub`):
+**Settings → Secrets and variables → Actions → New repository secret**
 
-## 2. Import into Vercel
+Add these 4 secrets from **Hostinger hPanel → Websites → trycalcshub.com → Files → FTP Accounts**:
 
-1. Go to https://vercel.com/new and import the GitHub repo.
-2. **Root Directory: `frontend`** (important — the Next.js app lives there).
-3. Framework preset: Next.js (auto-detected).
-4. Environment variable (optional but recommended):
-   - `NEXT_PUBLIC_SITE_URL` = your real domain, e.g. `https://calchub.app`
-   - If unset, it defaults to `https://calchub.app`, which only affects
-     canonical URLs, sitemap and OG tags — the site still works.
-5. Click **Deploy**. Vercel gives a live `*.vercel.app` URL immediately.
+- `FTP_HOST`: FTP server hostname or IP (e.g. `ftp.trycalcshub.com` or `185.x.x.x`)
+- `FTP_USERNAME`: Your FTP username
+- `FTP_PASSWORD`: Your FTP password
+- `FTP_SERVER_DIR`: Target directory on FTP, ending with `/` (usually `/public_html/`, or `/` if your FTP account's directory is already set to `public_html`)
 
-## 3. Custom domain (later, optional)
+## 2. How Auto-Deploy Works
 
-Vercel dashboard → Project → Settings → Domains → add your domain and
-follow the DNS instructions. Update `NEXT_PUBLIC_SITE_URL` to match and
-redeploy so canonicals are correct.
+Whenever you push to `main` (`.github/workflows/deploy.yml`):
+1. GitHub Actions checks out the repo and runs `npm ci` + `npm run build` inside `frontend/`.
+2. It verifies `frontend/out/index.html`, `sitemap.xml`, `robots.txt`, and `.htaccess` exist.
+3. `SamKirkland/FTP-Deploy-Action` uploads `frontend/out/` to Hostinger `public_html`.
+4. `google*.html` (including `googlefa600a8473af077d.html`), `.well-known/**`, and `cgi-bin/**` are excluded so your Google Search Console verification file is never deleted or overwritten.
 
-## 4. After deploy
-
-- Check the homepage and 2–3 calculator pages load.
-- Submit the sitemap (`https://<your-domain>/sitemap.xml`) to Google Search
-  Console and Bing Webmaster Tools.
-- No backend server, database or env secrets are needed — the site is fully
-  static.
-
-## Local preview before deploy
+## 3. Local Verification Before Pushing
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run build
-npm run start        # http://localhost:3000
-node ../scripts/smoke-test.mjs   # 28 checks, must all pass
+node ../scripts/smoke-test.mjs
 ```

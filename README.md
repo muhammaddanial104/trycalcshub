@@ -108,18 +108,38 @@ estimates, US monthly searches — order of magnitude, tools disagree):
   covered by the affordability and refinance calculators; more long-tail
   pages can be added the same way (add one entry to `calculators.ts`).
 
-## Renaming
+## Adding a new calculator tool
 
-The name "CalcHub" appears in `frontend/src/app/layout.tsx` (header/footer),
-`frontend/src/app/page.tsx`, the JSON-LD in `page.tsx` and
-`calculators/[slug]/page.tsx`, and `NEXT_PUBLIC_SITE_URL` (default
-`https://calchub.app` — **not yet a real domain**). Search-and-replace
-"CalcHub" and set the real domain in `.env` / Vercel env vars when deploying.
+1. Open `frontend/src/lib/calculators.ts` and add a new `CalculatorDef` entry to `allCalculators` (with `slug`, `name`, `short`, `category`, `fields`, `compute`, `howTo`, `faqs`).
+2. Add its SEO `title`, `description`, and `keywords` to `calculatorSeoBySlug` in `frontend/src/lib/seo.ts`.
+3. Add a default-result check for the new slug in `scripts/smoke-test.mjs`.
+4. Test locally:
 
-## What still needs Danial
+```bash
+cd frontend
+npm run build
+node ../scripts/smoke-test.mjs
+```
 
-1. Pick the real domain (calchub.app is a placeholder default, not confirmed
-   as his).
-2. Push to GitHub and import into Vercel — see DEPLOY.md.
-3. Optional later: Google Search Console + Bing submission, more long-tail
-   calculator pages, AdSense/monetisation.
+## Pushing changes & Hostinger auto-deploy
+
+Every push to `main` triggers `.github/workflows/deploy.yml`, which builds `frontend/out/` and uploads it to Hostinger `public_html` via FTP (preserving `google*.html` verification files).
+
+```bash
+git add .
+git commit -m "Add new calculator or update"
+git push origin main
+```
+
+### Required GitHub Secrets
+
+Go to **GitHub → Repository → Settings → Secrets and variables → Actions → New repository secret** and add:
+
+| Secret | Value |
+|---|---|
+| `FTP_HOST` | Your Hostinger FTP hostname or IP (from hPanel → Files → FTP Accounts) |
+| `FTP_USERNAME` | Your Hostinger FTP username (e.g. `u123456789` or `u123456789.trycalcshub.com`) |
+| `FTP_PASSWORD` | Your Hostinger FTP password |
+| `FTP_SERVER_DIR` | `/public_html/` (or `/` if your FTP account root is already `public_html` — must end with `/`) |
+
+See `DEPLOY.md` for full Hostinger setup & verification details.
