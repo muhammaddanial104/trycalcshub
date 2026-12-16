@@ -45,17 +45,30 @@ jobs:
           test -f frontend/out/robots.txt
           test -f frontend/out/.htaccess
 
-      - name: Deploy to Hostinger via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
-          local-dir: ./frontend/out/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            google*.html
-            .well-known/**
-            cgi-bin/**
+      - name: Deploy to Hostinger via FTP (lftp)
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          TARGET_DIR="${FTP_SERVER_DIR:-.}"
+          lftp --env-password -u "$FTP_USERNAME" "$FTP_HOST" <<EOF
+          set cmd:fail-exit yes
+          set ftp:passive-mode true
+          set ftp:ssl-allow true
+          set ftp:ssl-force false
+          set ssl:verify-certificate no
+          set net:timeout 30
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+          mirror --reverse --delete --verbose --parallel=4 \
+            --exclude-glob 'google*.html' \
+            --exclude-glob '.htaccess' \
+            --exclude-glob '.well-known/' \
+            --exclude-glob 'cgi-bin/' \
+            ./frontend/out "$TARGET_DIR"
+          bye
+          EOF
