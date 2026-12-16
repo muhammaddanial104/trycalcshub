@@ -1,0 +1,36 @@
+# TryCalcsHub
+
+> TryCalcsHub offers 25 free online calculators for finance, health, math, and everyday use. All calculators run in the browser, need no sign-up, and include formulas, worked examples, and FAQs.
+
+## Calculators
+
+- [Mortgage Calculator](https://trycalcshub.com/calculators/mortgage-calculator/)
+- [Compound Interest Calculator](https://trycalcshub.com/calculators/compound-interest-calculator/)
+- [Loan Calculator](https://trycalcshub.com/calculators/loan-calculator/)
+- [Investment Calculator](https://trycalcshub.com/calculators/investment-calculator/)
+- [Amortization Calculator](https://trycalcshub.com/calculators/amortization-calculator/)
+- [Auto Loan Calculator](https://trycalcshub.com/calculators/auto-loan-calculator/)
+- [Mortgage Affordability Calculator](https://trycalcshub.com/calculators/mortgage-affordability-calculator/)
+- [Refinance Calculator](https://trycalcshub.com/calculators/refinance-calculator/)
+- [Retirement Calculator](https://trycalcshub.com/calculators/retirement-calculator/)
+- [Paycheck Calculator](https://trycalcshub.com/calculators/paycheck-calculator/)
+- [BMI Calculator](https://trycalcshub.com/calculators/bmi-calculator/)
+- [Calorie Calculator](https://trycalcshub.com/calculators/calorie-calculator/)
+- [Body Fat Calculator](https://trycalcshub.com/calculators/body-fat-calculator/)
+- [Ideal Weight Calculator](https://trycalcshub.com/calculators/ideal-weight-calculator/)
+- [Percentage Calculator](https://trycalcshub.com/calculators/percentage-calculator/)
+- [Area Calculator](https://trycalcshub.com/calculators/area-calculator/)
+- [Volume Calculator](https://trycalcshub.com/calculators/volume-calculator/)
+- [Ratio Calculator](https://trycalcshub.com/calculators/ratio-calculator/)
+- [Scientific Calculator](https://trycalcshub.com/calculators/scientific-calculator/)
+- [Tip Calculator](https://trycalcshub.com/calculators/tip-calculator/)
+- [Age Calculator](https://trycalcshub.com/calculators/age-calculator/)
+- [GPA Calculator](https://trycalcshub.com/calculators/gpa-calculator/)
+- [Discount Calculator](https://trycalcshub.com/calculators/discount-calculator/)
+- [Unit Converter](https://trycalcshub.com/calculators/unit-converter/)
+- [Date Calculator](https://trycalcshub.com/calculators/date-calculator/)
+
+## Site
+
+- [TryCalcsHub Home](https://trycalcshub.com/)
+- [Sitemap](https://trycalcshub.com/sitemap.xml)
