@@ -45,29 +45,46 @@ jobs:
           test -f frontend/out/robots.txt
           test -f frontend/out/.htaccess
 
-      - name: Deploy to Hostinger via FTP (lftp)
+      - name: Deploy to Hostinger via FTP
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lftp
-          TARGET_DIR="${FTP_SERVER_DIR:-.}"
-          lftp --env-password -u "$FTP_USERNAME" "$FTP_HOST" -e "
-            set cmd:fail-exit yes;
-            set ftp:passive-mode true;
-            set ftp:ssl-allow false;
-            set net:timeout 20;
-            set net:max-retries 2;
-            set net:reconnect-interval-base 3;
-            pwd;
-            mirror --reverse --delete --verbose --parallel=2 \
-              --exclude-glob 'google*.html' \
-              --exclude-glob '.htaccess' \
-              --exclude-glob '.well-known/' \
-              --exclude-glob 'cgi-bin/' \
-              ./frontend/out '$TARGET_DIR';
-            bye
-          "
+          find frontend/out -type d -empty -delete
+          rm -f frontend/out/.htaccess
+          npm install --no-save basic-ftp@5.0.5
+          node -e '
+            const ftp = require("basic-ftp");
+            async function deploy() {
+              const client = new ftp.Client(60000);
+              client.ftp.verbose = false;
+              const opts = {
+                host: process.env.FTP_HOST,
+                user: process.env.FTP_USERNAME,
+                password: process.env.FTP_PASSWORD,
+              };
+              try {
+                await client.access({ ...opts, secure: true, secureOptions: { rejectUnauthorized: false } });
+                console.log("Connected via FTPS (explicit TLS)");
+              } catch (e) {
+                console.log("FTPS failed, retrying plain FTP:", e.message);
+                await client.access({ ...opts, secure: false });
+                console.log("Connected via plain FTP");
+              }
+              const pwd = await client.pwd();
+              console.log("Remote PWD:", pwd);
+              const dir = (process.env.FTP_SERVER_DIR || "").trim();
+              if (dir && dir !== "." && dir !== "./" && dir !== "/") {
+                await client.ensureDir(dir);
+                console.log("Changed to:", await client.pwd());
+              }
+              try { await client.remove(".ftp-deploy-sync-state.json"); } catch {}
+              await client.uploadFromDir("./frontend/out");
+              const rootFiles = await client.list();
+              console.log("Uploaded! Root entries:", rootFiles.map(f => f.name).join(", "));
+              client.close();
+            }
+            deploy().catch(err => { console.error(err); process.exit(1); });
+          '
