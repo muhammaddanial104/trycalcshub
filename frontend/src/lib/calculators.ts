@@ -901,12 +901,13 @@ const bodyFat: CalculatorDef = {
     { id: "hip", label: "Hip (women only)", type: "number", defaultValue: 95, min: 30, max: 200, step: 0.5, unit: "cm" },
   ],
   compute: (v) => {
-    const waist = num(v.waist);
-    const neck = num(v.neck);
-    const h = num(v.height);
+    // US Navy constants expect inches; inputs are centimetres.
+    const waist = num(v.waist) / 2.54;
+    const neck = num(v.neck) / 2.54;
+    const h = num(v.height) / 2.54;
     let bf: number;
     if (v.sex === "female") {
-      const hip = num(v.hip);
+      const hip = num(v.hip) / 2.54;
       bf = 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(h) - 78.387;
     } else {
       bf = 86.01 * Math.log10(waist - neck) - 70.041 * Math.log10(h) + 36.76;

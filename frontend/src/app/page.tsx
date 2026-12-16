@@ -3,11 +3,34 @@ import Link from "next/link";
 import HomeClient from "@/components/HomeClient";
 import { homeSeo } from "@/lib/seo";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://trycalcshub.com";
+
 export const metadata: Metadata = {
   title: homeSeo.title,
   description: homeSeo.description,
   keywords: homeSeo.keywords,
-  alternates: { canonical: "/" },
+  alternates: { canonical: `${SITE_URL}/` },
+  openGraph: {
+    title: homeSeo.title,
+    description: homeSeo.description,
+    url: `${SITE_URL}/`,
+    type: "website",
+    siteName: "TryCalcsHub",
+    images: [
+      {
+        url: `${SITE_URL}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: "TryCalcsHub — Free Online Calculators for Finance, Health, Math and Everyday Life",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: homeSeo.title,
+    description: homeSeo.description,
+    images: [`${SITE_URL}/og-image.png`],
+  },
 };
 
 const jsonLd = {
@@ -16,15 +39,29 @@ const jsonLd = {
   name: "TryCalcsHub",
   description:
     "Free online calculators for finance, health, math and everyday life.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://trycalcshub.com",
+  url: SITE_URL,
   potentialAction: {
     "@type": "SearchAction",
     target: {
       "@type": "EntryPoint",
-      urlTemplate: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://trycalcshub.com"}/?q={search_term_string}`,
+      urlTemplate: `${SITE_URL}/?q={search_term_string}`,
     },
     "query-input": "required name=search_term_string",
   },
+};
+
+const softwareJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "TryCalcsHub",
+  applicationCategory: "CalculatorApplication",
+  operatingSystem: "Any",
+  url: SITE_URL,
+  description: homeSeo.description,
+  image: `${SITE_URL}/og-image.png`,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  isAccessibleForFree: true,
+  publisher: { "@type": "Organization", name: "TryCalcsHub", url: SITE_URL },
 };
 
 export default function Home() {
@@ -34,6 +71,12 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(softwareJsonLd).replace(/</g, "\\u003c"),
         }}
       />
       <header className="animate-enter mx-auto max-w-2xl text-center">

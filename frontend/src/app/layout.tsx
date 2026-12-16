@@ -28,9 +28,18 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "TryCalcsHub",
     type: "website",
+    images: [
+      {
+        url: `${SITE_URL}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: "TryCalcsHub — Free Online Calculators for Finance, Health, Math and Everyday Life",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [`${SITE_URL}/og-image.png`],
     title: "TryCalcsHub — Free Online Calculators",
     description:
       "Free online calculators for finance, health, math and everyday life.",
