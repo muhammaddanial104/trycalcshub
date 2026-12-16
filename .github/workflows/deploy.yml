@@ -54,7 +54,7 @@ jobs:
         run: |
           find frontend/out -type d -empty -delete
           rm -f frontend/out/.htaccess
-          npm install --no-save basic-ftp@5.0.5
+          npm install --no-save basic-ftp@5.2.1
           node -e '
             const ftp = require("basic-ftp");
             async function deploy() {
@@ -73,17 +73,45 @@ jobs:
                 await client.access({ ...opts, secure: false });
                 console.log("Connected via plain FTP");
               }
-              const pwd = await client.pwd();
-              console.log("Remote PWD:", pwd);
-              const dir = (process.env.FTP_SERVER_DIR || "").trim();
-              if (dir && dir !== "." && dir !== "./" && dir !== "/") {
-                await client.ensureDir(dir);
-                console.log("Changed to:", await client.pwd());
+              const startPwd = await client.pwd();
+              console.log("Remote PWD:", startPwd);
+
+              const candidates = [
+                (process.env.FTP_SERVER_DIR || "").trim(),
+                "/domains/trycalcshub.com/public_html",
+                startPwd,
+              ].filter(Boolean);
+
+              let targetDir = null;
+              for (const c of candidates) {
+                try {
+                  await client.cd(c);
+                  const items = await client.list();
+                  const names = items.map(f => f.name);
+                  console.log("Checked", await client.pwd(), "-> has verification file:", names.includes("googlefa600a8473af077d.html"));
+                  if (names.includes("googlefa600a8473af077d.html")) {
+                    targetDir = await client.pwd();
+                    break;
+                  }
+                } catch (err) {
+                  console.log("Cannot cd to", c, ":", err.message);
+                }
               }
+
+              if (!targetDir) {
+                try {
+                  await client.cd("/");
+                  const rootItems = await client.list();
+                  console.log("FTP root / entries:", rootItems.map(f => f.name).join(", "));
+                } catch {}
+                throw new Error("Could not locate trycalcshub.com served folder containing googlefa600a8473af077d.html");
+              }
+
+              console.log("Deploying to verified live folder:", targetDir);
               try { await client.remove(".ftp-deploy-sync-state.json"); } catch {}
               await client.uploadFromDir("./frontend/out");
-              const rootFiles = await client.list();
-              console.log("Uploaded! Root entries:", rootFiles.map(f => f.name).join(", "));
+              const finalFiles = await client.list();
+              console.log("Uploaded! Entries:", finalFiles.map(f => f.name).join(", "));
               client.close();
             }
             deploy().catch(err => { console.error(err); process.exit(1); });
