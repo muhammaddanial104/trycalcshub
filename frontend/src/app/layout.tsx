@@ -45,7 +45,7 @@ export const metadata: Metadata = {
       "Free online calculators for finance, health, math and everyday life.",
   },
   other: {
-    "p:domain_verify": "9fb4e0e7eb35b8cddebf2b8bcfa1d3e7",
+    "p:domain_verify": "9fb4ee1fda231495734cef18a4bbe283",
   },
 };
 
